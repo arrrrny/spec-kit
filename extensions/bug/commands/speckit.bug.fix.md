@@ -4,7 +4,7 @@ description: "Apply the remediation from a bug assessment and record what was ch
 
 # Fix Bug
 
-Apply the remediation that was proposed by `__SPECKIT_COMMAND_BUG_ASSESS__` and record the changes in a fix report at `.specify/bugs/<slug>/fix.md`. This command is **only** valid after an assessment exists for the given slug. Pass `--branch` (or `--worktree`) to isolate the fix on its own git branch before editing, mirroring how `__SPECKIT_COMMAND_SPECIFY__` isolates feature work.
+Apply the remediation that was proposed by `__SPECKIT_COMMAND_BUG_ASSESS__` and record the changes in a fix report at `.specify/bugs/<slug>/fix.md`. This command is **only** valid after an assessment exists for the given slug.
 
 ## User Input
 
@@ -16,7 +16,6 @@ The user input should identify the bug to fix. Accept any of:
 
 - `slug=<bug-slug>` or `--slug <bug-slug>` or just a bare slug-like token.
 - A path that contains the slug (e.g. `.specify/bugs/login-timeout/`).
-- **Branch isolation** (optional): `branch` / `--branch` creates a fix branch (`<prefix>/<slug>`) first; `worktree` / `--worktree` creates a git worktree instead. See **Optional — isolate the fix on a branch** below.
 - **Nothing** — fall back to context (see below).
 
 ## Slug Resolution
@@ -38,23 +37,49 @@ Once resolved, set `BUG_SLUG` and `BUG_DIR = .specify/bugs/<BUG_SLUG>`, and brie
 - If `BUG_DIR/fix.md` already exists, ask the user whether to overwrite it before continuing (interactive mode) or refuse (automated mode).
 - Read `BUG_DIR/assessment.md` in full. Treat its **Proposed Remediation**, **Files likely to change**, **Tests to add or update**, and **Risks & Considerations** sections as the contract for this command.
 
+## Pre-Execution Checks
+
+By this point `BUG_SLUG` and `BUG_DIR` have been resolved, so a hook command run in this session can reuse them from the conversation; nothing is passed to it automatically.
+
+**Check for extension hooks (before bug fixing)**:
+- Check if `.specify/extensions.yml` exists in the project root.
+- If it exists, read it and look for entries under the `hooks.before_bug_fix` key
+- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
+- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
+- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
+  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
+  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
+- For each executable hook, output the following based on its `optional` flag:
+  - **Optional hook** (`optional: true`):
+    ```
+    ## Extension Hooks
+
+    **Optional Pre-Hook**: {extension}
+    Command: `/{command}`
+    Description: {description}
+
+    Prompt: {prompt}
+    To execute: `/{command}`
+    ```
+  - **Mandatory hook** (`optional: false`):
+    ```
+    ## Extension Hooks
+
+    **Automatic Pre-Hook**: {extension}
+    Executing: `/{command}`
+    EXECUTE_COMMAND: {command}
+
+    Wait for the result of the hook command before proceeding to Execution.
+    ```
+    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
+- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+
 ## Execution
 
 1. **Confirm the plan**
    - Restate, in 3–6 bullets, what you are about to change and where, based on the assessment.
    - If the assessment's verdict is `invalid`, stop — there is nothing to fix. Tell the user and exit.
    - If the verdict is `likely valid, needs reproduction` and there are unresolved `[NEEDS CLARIFICATION]` items, flag them and ask the user whether to proceed in interactive mode, or stop in automated mode.
-
-### Optional — isolate the fix on a branch
-
-By default the fix is applied to the current branch. To match how `__SPECKIT_COMMAND_SPECIFY__` isolates feature work, you may ask `bug.fix` to create a dedicated branch (or git worktree) first:
-
-- Parse the user input for `branch` / `--branch` / `worktree` / `--worktree` (or `branch=true` / `worktree=true`). These are mutually exclusive; prefer `--branch` unless the user explicitly asks for a worktree.
-- Determine the branch name `<prefix>/<BUG_SLUG>`, where `<prefix>` comes from `.specify/extensions/bug/bug-config.yml` (`branch_prefix`, default `fix`). Example: `fix/login-timeout`. If a branch with that name already exists, stop and ask the user how to proceed (reuse it, choose another name, or skip isolation).
-- **Branch mode** (`--branch`): run `git checkout -b <prefix>/<BUG_SLUG>` from the current branch (assumed clean or committed).
-- **Worktree mode** (`--worktree`): run `git worktree add ../<repo>-<BUG_SLUG> -b <prefix>/<BUG_SLUG>` so the fix lives in a separate working directory; then continue operations there.
-- If Git is unavailable or the directory is not a Git repository, skip isolation with a warning and apply the fix on the current branch.
-- State which mode was used in your reply; all subsequent edits happen on that branch/worktree.
 
 2. **Apply the remediation**
    - Make the code changes described by the preferred remediation. Stay within the files listed by the assessment unless newly discovered evidence requires expanding scope (in which case, log the expansion explicitly in the report).
@@ -111,13 +136,49 @@ By default the fix is applied to the current branch. To match how `__SPECKIT_COM
    - <suggested cleanup, monitoring, doc update, etc.>
    ```
 
-5. **Report back** with:
-   - The slug and `BUG_DIR/fix.md` path.
-   - The status (`applied`, `partial`, `not-applied`).
-   - Which branch/worktree the fix was applied to (or "current branch" if isolation was not used).
-   - The next suggested step(s), in order:
-     - `__SPECKIT_COMMAND_BUG_PR__ slug=<BUG_SLUG>` (open a PR from the fix branch, linking the issue).
-     - Then: `__SPECKIT_COMMAND_BUG_TEST__ slug=<BUG_SLUG>` (validate the fix).
+## Mandatory Post-Execution Hooks
+
+**You MUST complete this section before reporting completion to the user.**
+
+By this point `BUG_SLUG` and `BUG_DIR` have been resolved and the written report is available, so a hook command run in this session can reuse them from the conversation; nothing is passed to it automatically.
+
+Check if `.specify/extensions.yml` exists in the project root.
+- If it does not exist, or no hooks are registered under `hooks.after_bug_fix`, skip to the Completion Report.
+- If it exists, read it and look for entries under the `hooks.after_bug_fix` key.
+- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue to the Completion Report.
+- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
+- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
+  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
+  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
+- For each executable hook, output the following based on its `optional` flag:
+  - **Mandatory hook** (`optional: false`) — **You MUST emit `EXECUTE_COMMAND:` for each mandatory hook**:
+    ```
+    ## Extension Hooks
+
+    **Automatic Hook**: {extension}
+    Executing: `/{command}`
+    EXECUTE_COMMAND: {command}
+    ```
+    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
+  - **Optional hook** (`optional: true`):
+    ```
+    ## Extension Hooks
+
+    **Optional Hook**: {extension}
+    Command: `/{command}`
+    Description: {description}
+
+    Prompt: {prompt}
+    To execute: `/{command}`
+    ```
+
+## Completion Report
+
+**Report back** with:
+
+- The slug and `BUG_DIR/fix.md` path.
+- The status (`applied`, `partial`, `not-applied`).
+- The next suggested step: `__SPECKIT_COMMAND_BUG_TEST__ slug=<BUG_SLUG>`.
 
 ## Guardrails
 

@@ -12,13 +12,14 @@ Usage::
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from shutil import rmtree
 from typing import Any
 
 import yaml
 
-from ..base import IntegrationOption, SkillsIntegration, yaml_quote
+from ..base import IntegrationOption, SkillsIntegration
 from ..manifest import IntegrationManifest
 
 
@@ -46,6 +47,7 @@ class HermesIntegration(SkillsIntegration):
     registrar_config = {
         "dir": "~/.hermes/skills",
         "detect_dir": ".hermes/skills",
+        "home_scoped": True,
         "format": "markdown",
         "args": "$ARGUMENTS",
         "extension": "/SKILL.md",
@@ -110,7 +112,9 @@ class HermesIntegration(SkillsIntegration):
         )
 
         global_skills_dir = self._hermes_home_skills_dir()
-        global_skills_dir.mkdir(parents=True, exist_ok=True)
+        from .._file_changes import make_directories
+
+        make_directories(global_skills_dir)
 
         created: list[Path] = []
 
@@ -183,18 +187,12 @@ class HermesIntegration(SkillsIntegration):
             if not description:
                 description = f"Spec Kit: {command_name} workflow"
 
-            # Build SKILL.md with manually formatted frontmatter. yaml_quote
-            # escapes newlines and control characters that a plain quoted
-            # f-string cannot carry.
+            frontmatter_text = self._render_core_skill_frontmatter(
+                skill_name, description, f"templates/commands/{src_file.name}"
+            )
             skill_content = (
                 f"---\n"
-                f"name: {yaml_quote(skill_name)}\n"
-                f"description: {yaml_quote(description)}\n"
-                f"compatibility: "
-                f"{yaml_quote('Requires spec-kit project structure with .specify/ directory')}\n"
-                f"metadata:\n"
-                f"  author: {yaml_quote('github-spec-kit')}\n"
-                f"  source: {yaml_quote('templates/commands/' + src_file.name)}\n"
+                f"{frontmatter_text}\n"
                 f"---\n"
                 f"{processed_body}"
             )
@@ -203,17 +201,25 @@ class HermesIntegration(SkillsIntegration):
 
             # Write directly to global ~/.hermes/skills/speckit-<name>/SKILL.md
             skill_dir = global_skills_dir / skill_name
-            skill_dir.mkdir(parents=True, exist_ok=True)
             skill_file = skill_dir / "SKILL.md"
             normalized = skill_content.replace("\r\n", "\n")
-            skill_file.write_bytes(normalized.encode("utf-8"))
+            from .._file_changes import changing_file
+
+            with changing_file(skill_file):
+                skill_dir.mkdir(parents=True, exist_ok=True)
+                skill_file.write_bytes(normalized.encode("utf-8"))
             created.append(skill_file)
 
 
         # Create project-local marker directory so extension commands
         # (e.g. git) can detect Hermes as an active integration.
         # Hermes itself ignores this directory — skills live globally.
-        (project_root / ".hermes" / "skills").mkdir(parents=True, exist_ok=True)
+        marker = project_root / ".hermes" / "skills"
+        if not marker.exists():
+            from .._file_changes import changing_file
+
+            with changing_file(marker):
+                marker.mkdir(parents=True, exist_ok=True)
 
         return created
 
@@ -244,10 +250,14 @@ class HermesIntegration(SkillsIntegration):
         # Remove project-local marker directory if empty
         local_skills_dir = project_root / ".hermes" / "skills"
         if local_skills_dir.is_dir() and not any(local_skills_dir.iterdir()):
-            local_skills_dir.rmdir()
+            from .._file_changes import changing_file
+
+            with changing_file(local_skills_dir, removal=True):
+                local_skills_dir.rmdir()
             hermes_dir = project_root / ".hermes"
             if hermes_dir.is_dir() and not any(hermes_dir.iterdir()):
-                hermes_dir.rmdir()
+                with changing_file(hermes_dir, removal=True):
+                    hermes_dir.rmdir()
 
         # Remove all global Hermes skills for speckit — these are always
         # removed on uninstall regardless of the force flag, matching the
@@ -257,7 +267,10 @@ class HermesIntegration(SkillsIntegration):
             for skill_dir in sorted(global_skills_dir.iterdir()):
                 if skill_dir.is_dir() and skill_dir.name.startswith("speckit-"):
                     try:
-                        rmtree(skill_dir)
+                        from .._file_changes import changing_file
+
+                        with changing_file(skill_dir, removal=True):
+                            rmtree(skill_dir)
                         removed.append(skill_dir)
                     except OSError:
                         skipped.append(skill_dir)
@@ -272,6 +285,9 @@ class HermesIntegration(SkillsIntegration):
         *,
         model: str | None = None,
         output_json: bool = True,
+        integration_args: Sequence[str] | None = None,
+        integration_options: Mapping[str, Any] | None = None,
+        project_root: Path | None = None,
     ) -> list[str] | None:
         """Build Hermes CLI invocation for programmatic dispatch.
 
@@ -279,6 +295,7 @@ class HermesIntegration(SkillsIntegration):
         mapping slash-command invocations to the appropriate skill-based
         dispatch.
         """
+        self.validate_runtime_config(integration_args, integration_options)
         args = [self._resolve_executable(), "chat", "-Q"]
 
         # Operator-supplied SPECKIT_INTEGRATION_HERMES_EXTRA_ARGS go here —
@@ -289,16 +306,21 @@ class HermesIntegration(SkillsIntegration):
         if model:
             args.extend(["-m", model])
         if output_json:
-            args.append("--json")
+            # ``hermes chat`` has no ``--json`` flag (exits 2 with
+            # ``unrecognized arguments: --json``); its ``--format`` option
+            # accepts ``text`` and ``stream-json`` (JSONL events).
+            args.extend(["--format", "stream-json"])
 
-        # If prompt starts with a slash command, pass it directly
-        # so Hermes can dispatch to the appropriate skill.
+        # If prompt starts with a slash command, preload the skill via ``-s``
+        # and always pass a non-empty ``-q`` query.  ``-s/--skills`` only
+        # preloads skills into the session; omitting ``-q`` makes
+        # ``--format stream-json`` exit 2 (``requires -q/--query``) and makes
+        # text mode enter the interactive REPL instead of single-query mode.
         if prompt.startswith("/"):
             command, _, remainder = prompt[1:].partition(" ")
             if command:
                 args.extend(["-s", command])
-                if remainder:
-                    args.extend(["-q", remainder])
+                args.extend(["-q", remainder if remainder.strip() else f"/{command}"])
             else:
                 args.extend(["-q", prompt])
         else:

@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import hmac
 import logging
 import os
 import re
-import tempfile
 from pathlib import Path
 from typing import Any
 
+from .file_helper import FileHelper, SymlinkDeniedError
 from .integrations.base import IntegrationBase
 from .integrations.manifest import IntegrationManifest
 
@@ -30,6 +31,11 @@ feature.json
 
 # Per-machine extension config overrides.
 extensions/*/local-config.yml
+
+# Executable adapter packages and their per-checkout provenance registry.
+# Execution consent is stored separately in the user's local trust registry.
+integrations/packages/
+integrations/packages.json
 """
 
 # Matches a SHA-256 digest in its normalized form: exactly 64 hexadecimal
@@ -184,6 +190,8 @@ def _ensure_safe_shared_directory(
     context: str = "shared infrastructure directory",
 ) -> None:
     """Create a shared infra directory without following symlinked parents."""
+    from .integrations._file_changes import directory_created
+
     root = project_path.resolve()
     rel = _shared_relative_path(project_path, directory)
     current = project_path
@@ -204,6 +212,7 @@ def _ensure_safe_shared_directory(
         if not create:
             raise ValueError(f"{context.capitalize()} does not exist: {label}")
         current.mkdir()
+        directory_created(current)
         if current.is_symlink():
             raise SymlinkedSharedPathError(f"Refusing to use symlinked {context}: {label}")
         try:
@@ -233,6 +242,60 @@ def _validate_safe_shared_directory(project_path: Path, directory: Path) -> None
             raise ValueError(f"Shared infrastructure directory escapes project root: {label}") from None
 
 
+@contextlib.contextmanager
+def _exclusive_project_lock(project_root: Path, lock_name: str, *, context: str):
+    """Hold an exclusive inter-process lock on ``.specify/<lock_name>``.
+
+    Callers use one lock file per mutable project resource so that its
+    directory and registry changes are serialized across processes. Every
+    failure to acquire the lock is raised as ``OSError``.
+    """
+    project_root = Path(project_root)
+    lock_dir = project_root / ".specify"
+    try:
+        _ensure_safe_shared_directory(
+            project_root, lock_dir, context=f"{context} lock directory"
+        )
+    except ValueError as exc:
+        raise OSError(str(exc)) from exc
+    lock_file = lock_dir / lock_name
+    if lock_file.is_symlink():
+        raise OSError(f"Refusing to use symlinked {context} lock: {lock_file}")
+
+    flags = os.O_RDWR | os.O_CREAT
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(lock_file, flags, 0o600)
+    try:
+        if lock_file.is_symlink():
+            raise OSError(f"Refusing to use symlinked {context} lock: {lock_file}")
+        # Call the lock primitives through their modules so tests can observe
+        # contention by patching ``msvcrt.locking`` / ``fcntl.flock``.
+        if os.name == "nt":
+            import errno
+            import msvcrt
+            import time
+
+            if os.fstat(fd).st_size == 0:
+                os.write(fd, b"\0")
+            while True:
+                os.lseek(fd, 0, os.SEEK_SET)
+                try:
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError as exc:
+                    if exc.errno not in (errno.EACCES, errno.EDEADLK):
+                        raise
+                    time.sleep(0.05)
+        else:
+            import fcntl
+
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
 def _ensure_safe_shared_destination(
     project_path: Path,
     dest: Path,
@@ -257,6 +320,26 @@ def _ensure_safe_shared_destination(
             raise ValueError(f"Shared infrastructure destination escapes project root: {label}") from None
 
 
+def _shared_script_mode(src_path: Path, content: bytes) -> int:
+    """Return the mode a shared script is written with.
+
+    Packaged scripts are 0644. A POSIX shell script that starts with a shebang
+    and no execute bit yet gets one for each class that can read it (always for
+    the owner), the rule ``ensure_executable_scripts`` applies, so a refresh that
+    rewrites it leaves it runnable without a separate chmod pass. A script that
+    already has an execute bit keeps its mode.
+    """
+    mode = src_path.stat().st_mode & 0o777
+    if (
+        os.name != "nt"
+        and src_path.suffix == ".sh"
+        and content.startswith(b"#!")
+        and not mode & 0o111
+    ):
+        mode |= ((mode & 0o444) >> 2) | 0o100
+    return mode
+
+
 def _write_shared_text(project_path: Path, dest: Path, content: str) -> None:
     _write_shared_bytes(project_path, dest, content.encode("utf-8"))
 
@@ -269,16 +352,14 @@ def _write_shared_bytes(
     mode: int = 0o644,
 ) -> None:
     _ensure_safe_shared_destination(project_path, dest)
-    fd, temp_name = tempfile.mkstemp(prefix=f".{dest.name}.", dir=dest.parent)
-    temp_path = Path(temp_name)
-    try:
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(content)
-        temp_path.chmod(mode)
-        _ensure_safe_shared_destination(project_path, dest)
-        os.replace(temp_path, dest)
-    finally:
-        temp_path.unlink(missing_ok=True)
+    from .integrations._file_changes import changing_file
+
+    # Shared infrastructure refuses links even in projects that opt in elsewhere.
+    with FileHelper(project_path) as files, changing_file(dest):
+        try:
+            files.write_bytes(_shared_relative_path(project_path, dest), content, mode=mode)
+        except SymlinkDeniedError as exc:
+            raise SymlinkedSharedPathError(str(exc)) from exc
 
 
 _BASH_FORMAT_COMMAND_RE = re.compile(
@@ -400,6 +481,13 @@ def refresh_shared_templates(
             console.print(f"    {rel}")
 
 
+def script_variant_dirs(script_type: str) -> tuple[str, ...]:
+    """Return the ``scripts/`` variant directories installed for *script_type*."""
+    if script_type == "py":
+        return ("python", "powershell" if os.name == "nt" else "bash")
+    return ("bash" if script_type == "sh" else "powershell",)
+
+
 def install_shared_infra(
     project_path: Path,
     script_type: str,
@@ -451,12 +539,7 @@ def install_shared_infra(
     # manifest entries the core no longer ships (stale-script cleanup, #3076).
     seen_rels: set[str] = set()
     scanned_variant_dirs: set[str] = set()
-    shell_variant = "powershell" if os.name == "nt" else "bash"
-    variant_dirs = (
-        ("python", shell_variant)
-        if script_type == "py"
-        else ("bash" if script_type == "sh" else "powershell",)
-    )
+    variant_dirs = script_variant_dirs(script_type)
 
     def _decide_overwrite(rel: str, dst: Path) -> tuple[bool, str | None]:
         """Return (write, bucket) where bucket is 'skip', 'preserved', or None."""
@@ -518,7 +601,11 @@ def install_shared_infra(
                 dest_variant = dest_scripts / variant_dir
                 if not _ensure_or_bucket_dir(dest_variant):
                     continue
-                for src_path in variant_src.rglob("*"):
+                section_engine = Path(__file__).with_name("markdown_sections.py")
+                sources = list(variant_src.rglob("*"))
+                if any(path.name in ("common.sh", "common.ps1", "common.py") for path in sources):
+                    sources.append(section_engine)
+                for src_path in sources:
                     if not src_path.is_file():
                         continue
                     # Python bytecode caches are local artifacts, not
@@ -530,7 +617,10 @@ def install_shared_infra(
                     # stale-cleanup cannot treat its managed scripts as obsolete.
                     scanned_variant_dirs.add(variant_dir)
 
-                    rel_path = src_path.relative_to(variant_src)
+                    rel_path = (
+                        Path(src_path.name) if src_path == section_engine
+                        else src_path.relative_to(variant_src)
+                    )
                     dst_path = dest_variant / rel_path
                     rel = dst_path.relative_to(project_path).as_posix()
                     seen_rels.add(rel)
@@ -570,13 +660,9 @@ def install_shared_infra(
                     content = _resolve_dynamic_command_refs(
                         content, invoke_separator, invoke_prefix
                     )
+                    data = content.encode("utf-8")
                     planned_copies.append(
-                        (
-                            dst_path,
-                            rel,
-                            content.encode("utf-8"),
-                            src_path.stat().st_mode & 0o777,
-                        )
+                        (dst_path, rel, data, _shared_script_mode(src_path, data))
                     )
 
     templates_src = shared_templates_source(core_pack=core_pack, repo_root=repo_root)
@@ -746,7 +832,11 @@ def install_shared_infra(
             if not _safe_dest_or_bucket(dst, rel):
                 continue
             try:
+                from .integrations._file_changes import after_file_change, before_file_change
+
+                before_file_change(dst, removal=True)
                 dst.unlink()
+                after_file_change(dst)
             except OSError as exc:
                 console.print(f"[yellow]⚠[/yellow]  could not remove stale {rel}: {exc}")
                 continue

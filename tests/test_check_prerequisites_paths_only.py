@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from tests.conftest import requires_bash
+from tests.powershell_helpers import HAS_PWSH, PWSH
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 COMMON_SH = PROJECT_ROOT / "scripts" / "bash" / "common.sh"
@@ -16,8 +17,6 @@ CHECK_PREREQS_SH = PROJECT_ROOT / "scripts" / "bash" / "check-prerequisites.sh"
 COMMON_PS = PROJECT_ROOT / "scripts" / "powershell" / "common.ps1"
 CHECK_PREREQS_PS = PROJECT_ROOT / "scripts" / "powershell" / "check-prerequisites.ps1"
 
-HAS_PWSH = shutil.which("pwsh") is not None
-_WINDOWS_POWERSHELL = (shutil.which("powershell.exe") or shutil.which("powershell")) if os.name == "nt" else None
 
 
 def _install_bash_scripts(repo: Path) -> None:
@@ -38,7 +37,7 @@ def _write_feature_json(
     repo: Path, feature_directory: str = "specs/001-my-feature"
 ) -> None:
     (repo / ".specify" / "feature.json").write_text(
-        json.dumps({"feature_directory": feature_directory}),
+        json.dumps({"feature_directory": feature_directory}, ensure_ascii=False),
         encoding="utf-8",
     )
 
@@ -265,16 +264,15 @@ def test_normal_mode_still_persists_feature_json(prereq_repo: Path) -> None:
 # ── PowerShell tests ──────────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
+@pytest.mark.skipif(not HAS_PWSH, reason="pwsh not available")
 def test_ps_paths_only_succeeds_on_non_spec_branch(prereq_repo: Path) -> None:
     """-PathsOnly must return paths when feature.json pins the feature dir."""
     feat = prereq_repo / "specs" / "001-my-feature"
     feat.mkdir(parents=True, exist_ok=True)
     _write_feature_json(prereq_repo)
     script = prereq_repo / ".specify" / "scripts" / "powershell" / "check-prerequisites.ps1"
-    exe = "pwsh" if HAS_PWSH else _WINDOWS_POWERSHELL
     result = subprocess.run(
-        [exe, "-NoProfile", "-File", str(script), "-Json", "-PathsOnly"],
+        [PWSH, "-NoProfile", "-File", str(script), "-Json", "-PathsOnly"],
         cwd=prereq_repo,
         capture_output=True,
         text=True,
@@ -288,7 +286,40 @@ def test_ps_paths_only_succeeds_on_non_spec_branch(prereq_repo: Path) -> None:
     assert "FEATURE_DIR" in data
 
 
-@pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
+@pytest.mark.skipif(not HAS_PWSH, reason="pwsh not available")
+@pytest.mark.skipif(os.name != "nt", reason="Windows project paths required")
+def test_pwsh_windows_reads_bomless_utf8_feature_json(
+    prereq_repo: Path,
+) -> None:
+    """PowerShell must decode non-ASCII Windows feature paths as UTF-8 (#4333)."""
+    feature_directory = "specs/001-后台信息架构"
+    feature_path = prereq_repo / feature_directory
+    feature_path.mkdir(parents=True)
+    _write_feature_json(prereq_repo, feature_directory)
+
+    resolved_path = prereq_repo / "resolved-feature-path.txt"
+    common_ps = prereq_repo / ".specify" / "scripts" / "powershell" / "common.ps1"
+    ps_command = (
+        f". '{common_ps}'; "
+        "$resolved = Get-FeaturePathsEnv -NoPersist; "
+        "$utf8NoBom = New-Object System.Text.UTF8Encoding($false); "
+        f"[System.IO.File]::WriteAllText('{resolved_path}', "
+        "[string]$resolved.FEATURE_DIR, $utf8NoBom)"
+    )
+    result = subprocess.run(
+        [PWSH, "-NoProfile", "-Command", ps_command],
+        cwd=prereq_repo,
+        capture_output=True,
+        text=True,
+        check=False,
+        env=_clean_env(),
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert resolved_path.read_text(encoding="utf-8") == str(feature_path)
+
+
+@pytest.mark.skipif(not HAS_PWSH, reason="pwsh not available")
 @pytest.mark.parametrize(
     ("use_env_var", "specify_feature", "expected_branch"),
     [
@@ -314,9 +345,8 @@ def test_ps_current_branch_falls_back_to_feature_dir_basename(
     else:
         _write_feature_json(prereq_repo)
     script = prereq_repo / ".specify" / "scripts" / "powershell" / "check-prerequisites.ps1"
-    exe = "pwsh" if HAS_PWSH else _WINDOWS_POWERSHELL
     result = subprocess.run(
-        [exe, "-NoProfile", "-File", str(script), "-Json", "-PathsOnly"],
+        [PWSH, "-NoProfile", "-File", str(script), "-Json", "-PathsOnly"],
         cwd=prereq_repo,
         capture_output=True,
         text=True,
@@ -328,7 +358,7 @@ def test_ps_current_branch_falls_back_to_feature_dir_basename(
     assert data["BRANCH"] == expected_branch
 
 
-@pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
+@pytest.mark.skipif(not HAS_PWSH, reason="pwsh not available")
 def test_ps_paths_only_succeeds_on_spec_branch(prereq_repo: Path) -> None:
     """-PathsOnly must also work when feature.json and SPECIFY_FEATURE agree."""
     subprocess.run(
@@ -340,11 +370,10 @@ def test_ps_paths_only_succeeds_on_spec_branch(prereq_repo: Path) -> None:
     feat.mkdir(parents=True, exist_ok=True)
     _write_feature_json(prereq_repo)
     script = prereq_repo / ".specify" / "scripts" / "powershell" / "check-prerequisites.ps1"
-    exe = "pwsh" if HAS_PWSH else _WINDOWS_POWERSHELL
     env = _clean_env()
     env["SPECIFY_FEATURE"] = "001-my-feature"
     result = subprocess.run(
-        [exe, "-NoProfile", "-File", str(script), "-Json", "-PathsOnly"],
+        [PWSH, "-NoProfile", "-File", str(script), "-Json", "-PathsOnly"],
         cwd=prereq_repo,
         capture_output=True,
         text=True,
@@ -356,7 +385,7 @@ def test_ps_paths_only_succeeds_on_spec_branch(prereq_repo: Path) -> None:
     assert "FEATURE_DIR" in data
 
 
-@pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
+@pytest.mark.skipif(not HAS_PWSH, reason="pwsh not available")
 def test_ps_normal_mode_still_validates_branch(prereq_repo: Path) -> None:
     """Without -PathsOnly, feature directory validation must still fail on main.
 
@@ -364,9 +393,8 @@ def test_ps_normal_mode_still_validates_branch(prereq_repo: Path) -> None:
     callers that parse it as JSON (#3122).
     """
     script = prereq_repo / ".specify" / "scripts" / "powershell" / "check-prerequisites.ps1"
-    exe = "pwsh" if HAS_PWSH else _WINDOWS_POWERSHELL
     result = subprocess.run(
-        [exe, "-NoProfile", "-File", str(script), "-Json"],
+        [PWSH, "-NoProfile", "-File", str(script), "-Json"],
         cwd=prereq_repo,
         capture_output=True,
         text=True,
@@ -379,16 +407,15 @@ def test_ps_normal_mode_still_validates_branch(prereq_repo: Path) -> None:
     assert result.stdout.strip() == ""
 
 
-@pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
+@pytest.mark.skipif(not HAS_PWSH, reason="pwsh not available")
 def test_ps_missing_plan_error_goes_to_stderr(prereq_repo: Path) -> None:
     """A missing plan.md must report on stderr, not stdout (#3122)."""
     feat = prereq_repo / "specs" / "001-my-feature"
     feat.mkdir(parents=True, exist_ok=True)
     _write_feature_json(prereq_repo)
     script = prereq_repo / ".specify" / "scripts" / "powershell" / "check-prerequisites.ps1"
-    exe = "pwsh" if HAS_PWSH else _WINDOWS_POWERSHELL
     result = subprocess.run(
-        [exe, "-NoProfile", "-File", str(script), "-Json"],
+        [PWSH, "-NoProfile", "-File", str(script), "-Json"],
         cwd=prereq_repo,
         capture_output=True,
         text=True,
@@ -401,7 +428,7 @@ def test_ps_missing_plan_error_goes_to_stderr(prereq_repo: Path) -> None:
     assert result.stdout.strip() == ""
 
 
-@pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
+@pytest.mark.skipif(not HAS_PWSH, reason="pwsh not available")
 def test_ps_missing_tasks_error_goes_to_stderr(prereq_repo: Path) -> None:
     """With -RequireTasks, a missing tasks.md must report on stderr only (#3122)."""
     feat = prereq_repo / "specs" / "001-my-feature"
@@ -409,9 +436,8 @@ def test_ps_missing_tasks_error_goes_to_stderr(prereq_repo: Path) -> None:
     (feat / "plan.md").write_text("# plan\n", encoding="utf-8")
     _write_feature_json(prereq_repo)
     script = prereq_repo / ".specify" / "scripts" / "powershell" / "check-prerequisites.ps1"
-    exe = "pwsh" if HAS_PWSH else _WINDOWS_POWERSHELL
     result = subprocess.run(
-        [exe, "-NoProfile", "-File", str(script), "-Json", "-RequireTasks"],
+        [PWSH, "-NoProfile", "-File", str(script), "-Json", "-RequireTasks"],
         cwd=prereq_repo,
         capture_output=True,
         text=True,
@@ -424,7 +450,7 @@ def test_ps_missing_tasks_error_goes_to_stderr(prereq_repo: Path) -> None:
     assert result.stdout.strip() == ""
 
 
-@pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
+@pytest.mark.skipif(not HAS_PWSH, reason="pwsh not available")
 def test_ps_paths_only_does_not_persist_feature_json(prereq_repo: Path) -> None:
     """-PathsOnly must not rewrite feature.json even when the env override
     differs from the pinned value (#3025)."""
@@ -436,11 +462,10 @@ def test_ps_paths_only_does_not_persist_feature_json(prereq_repo: Path) -> None:
     before = fj.read_text(encoding="utf-8")
 
     script = prereq_repo / ".specify" / "scripts" / "powershell" / "check-prerequisites.ps1"
-    exe = "pwsh" if HAS_PWSH else _WINDOWS_POWERSHELL
     env = _clean_env()
     env["SPECIFY_FEATURE_DIRECTORY"] = "specs/002-other"
     result = subprocess.run(
-        [exe, "-NoProfile", "-File", str(script), "-Json", "-PathsOnly"],
+        [PWSH, "-NoProfile", "-File", str(script), "-Json", "-PathsOnly"],
         cwd=prereq_repo,
         capture_output=True,
         text=True,
@@ -453,7 +478,7 @@ def test_ps_paths_only_does_not_persist_feature_json(prereq_repo: Path) -> None:
     assert fj.read_text(encoding="utf-8") == before
 
 
-@pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
+@pytest.mark.skipif(not HAS_PWSH, reason="pwsh not available")
 def test_ps_normal_mode_still_persists_feature_json(prereq_repo: Path) -> None:
     """Without -PathsOnly, the env override is still persisted to feature.json,
     so the -NoPersist opt-out does not regress normal write behavior (#3025).
@@ -470,11 +495,10 @@ def test_ps_normal_mode_still_persists_feature_json(prereq_repo: Path) -> None:
     fj = prereq_repo / ".specify" / "feature.json"
 
     script = prereq_repo / ".specify" / "scripts" / "powershell" / "check-prerequisites.ps1"
-    exe = "pwsh" if HAS_PWSH else _WINDOWS_POWERSHELL
     env = _clean_env()
     env["SPECIFY_FEATURE_DIRECTORY"] = "specs/002-other"
     result = subprocess.run(
-        [exe, "-NoProfile", "-File", str(script), "-Json"],
+        [PWSH, "-NoProfile", "-File", str(script), "-Json"],
         cwd=prereq_repo,
         capture_output=True,
         text=True,

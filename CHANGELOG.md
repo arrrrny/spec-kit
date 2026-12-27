@@ -2,6 +2,986 @@
 
 <!-- insert new changelog below this comment -->
 
+## [1.5.1] - 2026-12-15
+
+### Deprecation
+
+PowerShell 5.1 support is deprecated. The next minor release will require PowerShell 7 or later.
+
+### Changed
+
+- Update Architecture Governance preset to v0.6.6 (#5864)
+- fix(workflows): preserve bracketed step IDs in status (#5841)
+- fix(extensions): link the git extension README by URL in the github extension README (#5847)
+- Add Wiremark Wireframes extension to community catalog (#5844)
+- Update iSAQB Architecture Governance preset to v0.2.6 (#5845)
+- Update Checkwright extension to v0.85.0 (#5843)
+- Update Checkwright extension to v0.80.0 (#5819)
+- fix(extensions): show installed version and disabled state in extension info (#5817)
+- docs: clarify when installation requires Git (#5816)
+- fix(self-upgrade): recognize uvx environments in relocated caches (#5801)
+- fix(bash): preserve Windows registry layer priority (#5812)
+- chore(deps): bump astral-sh/setup-uv from 10.4.0 to 10.4.2 (#5808)
+- feat(file-helper): add public stat and in-place byte rewrite (#5493)
+- Update Checkwright extension to v0.79.0 (#5814)
+- docs: replace retiring gpt-5 in integration examples (#5802)
+- fix: link implementation plans to their feature spec (#5806)
+- docs: require PowerShell 7 for Spec Kit scripts (#5795)
+- Update Intake Review Governance preset to v0.2.9 (#5807)
+- test: run PowerShell coverage on pwsh only (#5794)
+- chore: release 1.5.0, begin 1.5.1.dev0 development (#5793)
+
+## [1.5.0] - 2026-12-09
+
+### Changed
+
+- Clarify PowerShell support in installation guides (#5789)
+- feat: deprecate Windows PowerShell 5.1 support (#5788)
+- docs: clarify workflow resume coordination (#5787)
+- Add CodeNeter to the community integrations catalog (#5786)
+- Treat trailing-whitespace YAML opening delimiters as front matter in rep (#5779)
+- fix: require the feature spec before generating a checklist (#5785)
+- Update DocGuard — CDD Enforcement to v0.52.0 (#5784)
+- Update Checkwright extension to v0.77.0 (#5783)
+- Add EPIC Framework Spec Quality extension to community catalog (#5777)
+- Update Quality Gates (Enforcement Layer) extension to v0.7.1 (#5775)
+- Update Checkwright extension to v0.76.0 (#5774)
+- Update Checkwright extension to v0.75.0 (#5768)
+- docs: refresh In the news entries (#5767)
+- chore: clarify code review scope (#5766)
+- [preset] Update Cross-Platform Governance preset to v0.2.6 (#5761)
+- fix: abort plan setup when the staged template cannot be read (#5710)
+- Update Checkwright extension to v0.74.0 (#5760)
+- docs: clarify the project scope and exit status of specify check (#5739)
+- perf(scripts): skip the per-byte loop in bash json_escape when there is nothing to escape (#5430)
+- chore: release 1.4.9, begin 1.4.10.dev0 development (#5762)
+
+## [1.4.9] - 2026-12-08
+
+### Changed
+
+- docs: list the saved workflow definition (#5758)
+- fix(workflows): keep and/or boolean, point default values at the default filter (#5686)
+- Add 简体中文 preset to community catalog (#5756)
+- Update Spec Status extension to v0.6.1 (#5744)
+- Update Agent Parity Governance preset to v0.4.6 (#5755)
+- Update A11Y Governance preset to v0.4.7 (#5753)
+- Add Agent BDD extension to community catalog (#5752)
+- docs: add kwant to community friends (#5722)
+- docs: clarify workflow run JSON outcomes (#5748)
+- docs: use a bundled preset in the init example (#5747)
+- fix(git): ignore YAML comments in git-config.yml values (#5733)
+- docs: make project filesystem policy discoverable to coding agents (#5716)
+- Recognize section headings and frontmatter after a UTF-8 BOM (#5693)
+- docs: fix the dead Spec Kit docs link in the extension template README (#5713)
+- [preset] Update Model Routing Governance preset to v0.2.9 (#5745)
+- Update Checkwright extension to v0.73.0 (#5743)
+- Add Kodrudder extension to community catalog (#5736)
+- Add Spec Flow-Forward extension to community catalog (#5737)
+- [extension] Add Multirepo Workspace Orchestration extension to community catalog (#5639)
+- chore: release 1.4.8, begin 1.4.9.dev0 development (#5712)
+
+## [1.4.8] - 2026-12-04
+
+### Changed
+
+- chore(deps): bump the codeql-action group with 2 updates (#5698)
+- fix(workflows): do not coerce numeric strings when comparing against booleans (#5629)
+- Ignore HTML comment blocks during Markdown section replacement (#5683)
+- docs: add November 2026 newsletter (#5707)
+- Update Intake Authoring Governance preset to v0.3.14 (#5706)
+- Add Checkwright extension to community catalog (#5704)
+- fix(cli): preserve the exact self-upgrade dry-run command (#5675)
+- docs(assess): align decide's needs-clarification step with the assessment guide (#5329)
+- Update Secure Development Assurance Governance preset to v0.1.11 (#5690)
+- Update Spec Status extension to v0.6.0 (#5691)
+- Update DocGuard — CDD Enforcement to v0.51.0 (#5680)
+- docs: add environment variables reference (#5673)
+- Update Superpowers Implementation Bridge extension to v1.4.0 (#5671)
+- fix(workflows): support exponent literals and chained list indexing (#5624)
+- docs: add printable Spec Kit cheat sheet (#5672)
+- fix(presets): tolerate trailing whitespace on command frontmatter fences (#5660)
+- docs: align Chinese README with current process discovery (#5653)
+- test: match the broken workflow package namespace (#5652)
+- fix(junie): stop unrelated prose from suppressing the hook command note (#5602)
+- chore(deps): bump astral-sh/setup-uv from 10.3.3 to 10.4.0 (#5596)
+- chore: release 1.4.7, begin 1.4.8.dev0 development (#5670)
+
+## [1.4.7] - 2026-12-02
+
+### Changed
+
+- fix(scripts): emit UTF-8 from the bash feature.json readers (#5594)
+- fix: hide placeholder extension statistics (#5641) (#5642)
+- fix(workflows): escape lone surrogates in to_json output (#5637)
+- fix: emit plain hook context as UTF-8 (#5627) (#5628)
+- feat: announce PowerShell 5.1 deprecation (#5662)
+- feat(docs): generate community integrations directory (#5659)
+- fix(workflows): evaluate chained comparisons pairwise like Python (#5203)
+- feat(docs): generate community extensions directory (#5650)
+- fix(workflows): use project file mode on fresh URL installs (#5613)
+- docs: fix the Oh My Pi workflow configuration link (#5612)
+- fix(presets): tolerate trailing whitespace on the front matter end (#5609)
+- fix(init): remove a new project directory when shared infra fails (#5481)
+- Recompose or retire surviving composed skills on preset removal (#5579)
+- fix(git): keep double quotes in commit messages on PowerShell 5.1 (#5606)
+- fix(extensions): reject historical releases with an unsafe download_url (#5605)
+- fix(hermes): use --format stream-json and always pass -q in build_exec_args (#5604)
+- docs: add spec-kit-codec to community friends (#5598)
+- feat(workflows): add opt-in output_encoding for shell steps (#5542)
+- fix(integrations): accept a UTF-8 BOM when reading integration.json (#5592)
+- chore: release 1.4.6, begin 1.4.7.dev0 development (#5657)
+
+## [1.4.6] - 2026-12-01
+
+### Changed
+
+- fix(presets): keep the next heading on its own line after replace-section (#5586)
+- fix: escape catalog names in catalog remove output (#5582)
+- Update Security Governance preset to v0.7.5 (#5656)
+- Add Spekkr Codec extension to community catalog (#5655)
+- Add GitLab Integration extension to community catalog (#5654)
+- feat(docs): generate community workflow step directory (#5648)
+- feat(docs): generate community workflow directory (#5645)
+- feat(docs): host searchable community bundle directory (#5644)
+- fix: substitute [DATE] in create-new-feature and setup-plan scripts (#5608)
+- chore(deps): bump DavidAnson/markdownlint-cli2-action (#5597)
+- chore(deps): bump the codeql-action group with 2 updates (#5595)
+- Update Project Statistics Governance preset to v0.1.5 (#5640)
+- Add Spec Kit lifecycle for Jira bundle to community catalog (#5540)
+- Add specview — browser review for Spec Kit features extension to community catalog (#5636)
+- fix(artifacts): read artifact descriptions after a UTF-8 BOM (#5577)
+- Update Spec Status extension to v0.4.1 (#5576)
+- fix(presets): split replace-section lines only at Markdown line endings (#5572)
+- fix(init): keep other installed integrations on re-init (#5536)
+- fix(presets): detect command frontmatter after a UTF-8 BOM (#5568)
+- chore: release 1.4.5, begin 1.4.6.dev0 development (#5573)
+
+## [1.4.5] - 2026-11-25
+
+### Changed
+
+- fix(extensions): keep TOML command prompts identical to the body (#5570)
+- fix(scripts): reconfigure setup_plan.py streams as UTF-8 (#5569)
+- Update SpecKit Grill Me extension to v1.0.3 (#5565)
+- fix(extensions): parse command frontmatter after a UTF-8 BOM (#5562)
+- fix(extensions): fall back to in-memory archive when the unlinked download file can't be written (#5561)
+- fix(presets): report preset layers hidden by project overrides (#5560)
+- fix: accept UTF-8 BOM in bundler JSON readers (#5557)
+- fix(extensions): keep edited skill resources on an unforced integration switch (#5495)
+- fix(integrations): decode captured dispatch_command output as UTF-8 (#5535)
+- chore: migrate shared infrastructure writes to FileHelper (#5543)
+- fix(presets): resolve script artifacts through the CLI (#5415)
+- fix(scripts): reconfigure stdout and stderr as UTF-8 in setup_tasks.py (#5555)
+- docs: add spec-visualizer to community friends (#5549)
+- [Copilot Dreaming] Avoid rejecting valid extension IDs with digits (#5548)
+- fix(copilot): suppress discarded prompt hook output (#5547)
+- fix(scripts): emit raw UTF-8 bytes without newline mangling in resolve_template.py (#5539)
+- fix(auth): decode az and gh CLI credentials as UTF-8 in caller thread (#5500)
+- fix: allow more time for loopback TLS in integration tests (#5513)
+- Add Task Consolidation extension to community catalog (#5530)
+- chore: release 1.4.4, begin 1.4.5.dev0 development (#5537)
+
+## [1.4.4] - 2026-11-23
+
+### Changed
+
+- Update T-Shirt Sizing Gate to v0.2.1 (#5529)
+- Exit non-zero from integration upgrade when no integration is installed (#5526)
+- fix: prevent integration catalog removal under environment override (#5525)
+- Update Parallel Autonomous Run Governance preset to v0.2.13 (#5519)
+- fix(extensions): clarify the remove prompt when keeping config (#5518)
+- fix: close HTTP error responses in open_url (#5516) (#5517)
+- fix(presets): escape preset names in add status lines (#5511)
+- fix(extensions): fall back to the ID when add sees no name (#5510)
+- fix(powershell): preserve non-ASCII preset paths and manifest diagnostics in Resolve-TemplateContent (#5502)
+- fix(git): handle UTF-8 git output and narrow stderr pipes in remaining Python helpers (#5506)
+- fix(self): decode installer registry and verification subprocess output as UTF-8 (#5504)
+- fix: preserve FileHelper atomic writes for long names and strict modes (#5498)
+- Add ghp-lifecycle to community catalog (#5443)
+- fix(extensions): describe extension list options accurately (#5496)
+- Add Deliberate extension to community catalog (#5497)
+- refactor: use FileHelper for project root discovery (#5494)
+- chore: add FileHelper migration primitives and guard (#5484)
+- [bug-fix] Fix resume-stuck-running: persist resume state before log writes (#5492)
+- Add Spec Review Layout preset to community catalog (#5490)
+- chore: release 1.4.3, begin 1.4.4.dev0 development (#5491)
+
+## [1.4.3] - 2026-11-19
+
+### Changed
+
+- fix(extensions): report missing command files on install (#5479)
+- test(integrations): make unknown integration checks independent of network (#5486)
+- fix(git): handle non-ASCII branches over legacy pipes in create_new_feature_branch.py (#5475)
+- feat(extensions): copy declared resources into extension skills (#5383)
+- fix(integrations): keep shared scripts executable when the default integration changes (#5425)
+- fix(workflows): decode gh api output as UTF-8 in github step (#5477)
+- docs: sync Korean README with the current English README (#5473)
+- fix: preserve option-like feature descriptions (#5096) (#5124)
+- Update DocGuard — CDD Enforcement to v0.49.0 (#5472)
+- [extension] Add Spec Kit for GitHub Projects - human-gated lifecycle extension to community catalog (#5463)
+- fix(extensions): write -Json output of extension PowerShell helpers as ASCII (#5466)
+- fix(extensions): read git extension inputs as UTF-8 on Windows PowerShell 5.1 (#5390)
+- fix(integrations): roll back a built-in upgrade or init that fails before its manifest commit (#5402)
+- fix(agents): apply argument-hint and skill post-processing in render_skill_command (#5449)
+- feat(presets): add bounded Markdown section replacement (#5462)
+- [Copilot Dreaming] Prevent metadata-only download checks and unwarranted test demands (#5455)
+- feat(docs): host searchable community preset directory (#5461)
+- Add jira-lifecycle to community workflow catalog (#5434)
+- fix(workflows): preserve run artifacts on invalid startup inputs (#5435)
+- chore: release 1.4.2, begin 1.4.3.dev0 development (#5464)
+
+## [1.4.2] - 2026-11-17
+
+### Changed
+
+- fix(extensions): omit config hint when no scaffolding fails (#5459)
+- fix(powershell): write -Json output of the PowerShell helpers as ASCII (#5417)
+- Add ghp community bundle entry (#5457)
+- fix(bundles): honor bundle integration during init (#5111)
+- Update ado community bundle to v0.4.0 (#5454)
+- Update A·I·DID·IT — Agile Expansion Pack to v0.2.4 (#5451)
+- Update Autonomous Run Governance preset to v0.4.12 (#5446)
+- feat(tasks): cite canonical field constraints and analyze drift (#5458)
+- Update Spec Kit for Azure DevOps — human-gated lifecycle extension to v0.4.0 (#5453)
+- Update DocGuard — CDD Enforcement extension to v0.48.0 (#5450)
+- Update SpecKit Companion extension to v0.27.0 (#5447)
+- feat: add version provenance to generated skills (#5456)
+- fix(5076): escape Rich markup in workflow output (#5112)
+- Update ado-lifecycle to 0.4.0 (#5427)
+- chore: shorten stale lifecycle to 30/30 days (#5440)
+- Add Spec Status extension to community catalog (#5414)
+- fix: opt-in OpenCode discovery of hidden Spec Kit files (#5032)
+- test: pin the suite interpreter on PATH for parity script subprocesses (#5361)
+- chore(deps): bump the codeql-action group with 2 updates (#5420)
+- chore: release 1.4.1, begin 1.4.2.dev0 development (#5445)
+
+## [1.4.1] - 2026-11-16
+
+### Changed
+
+- Add Elephant-Goldfish Model extension to community catalog (#5444)
+- Add Spec Kit lifecycle for Jira extension to community catalog (#5438)
+- [preset] Add OKR Bet Spec Section preset to community catalog (#5439)
+- Add Multi-Repo Workspace Orchestration extension to community catalog (#5436)
+- fix(powershell): treat bracketed project paths literally in the git extension (#5404)
+- fix(powershell): treat bracketed project paths literally in create-new-feature (#5399)
+- fix(powershell): treat project and preset template paths literally (#5396)
+- docs(extensions): list the converge hook events (#5328)
+- [extension] Add OKR Bets extension to community catalog (#5412)
+- Update T-Shirt Sizing Gate extension to v0.2.0 (#5407)
+- Update Intake Sequencing Governance preset to v0.2.13 (#5406)
+- fix(workflows): expose bundled review verdict inputs (#5392)
+- Update Intake Review Governance preset to v0.2.8 (#5388)
+- fix(integrations): honor shared refresh for installed targets (#5377)
+- Update ado-lifecycle to 0.3.2 (#5345)
+- Use handle-based deletion in FileHelper (#5352)
+- [extension] Add A·I·DID·IT — Agile Expansion Pack extension to community catalog (#5375)
+- Update DocGuard — CDD Enforcement to v0.47.0 (#5374)
+- Update Intake Authoring Governance preset to v0.3.12 (#5372)
+- chore: release 1.4.0, begin 1.4.1.dev0 development (#5371)
+
+## [1.4.0] - 2026-11-10
+
+### Changed
+
+- Use handle-based reads in FileHelper (#5351)
+- chore: limit automatic Python 3.11 tests to Linux (#5367)
+- Harden initial URL validation in HTTP helpers (#5350)
+- Update SpecKit Companion extension to v0.26.0 (#5365)
+- Use handle-based text overwrites in FileHelper (#5353)
+- Require HTTPS consistently for catalog sources (#5355)
+- feat(workflows): workflow functions - project-installed custom pipe filters (#5303)
+- feat(integrations): map reasoning effort and context size for Copilot, Codex, and Claude Code (#5249)
+- [bundle] Update Spec Kit for Azure DevOps bundle to v0.3.2 (#5346)
+- [extension] Add T-Shirt Sizing Gate extension to community catalog (#5332)
+- fix(scripts): treat option-like feature descriptions as text in create-new-feature.sh (#5245)
+- fix(self-upgrade): don't offer a .dev0/.post0 build's base tag as the rollback version (#5358)
+- fix: preserve existing priority from registry when installing/refreshing bundles (#5331)
+- test(workflows): pin numeric equality on captured shell stdout with trailing newline (#5357)
+- fix(extensions): show catalog entries missing name, version or description (#5308)
+- Use handle-based exclusive creation in FileHelper (#5354)
+- Validate release tags before running release steps (#5356)
+- feat(omp): support integration args and options in build_exec_args (#4876)
+- Add Spec Kit for Azure DevOps — human-gated lifecycle extension to community catalog (#5348)
+- chore: release 1.3.3, begin 1.3.4.dev0 development (#5349)
+
+## [1.3.3] - 2026-11-09
+
+### Changed
+
+- test: make script help assertion resilient to wrapping (#5347)
+- Add Spec Kit for Azure DevOps bundle to community catalog (#5335)
+- fix(workflows): reject non-standard JSON in shell output (#5330)
+- fix(presets): keep user files when removing preset skills (#5233)
+- Add ado-lifecycle to community workflow catalog (#5312)
+- fix(presets): render missing preset IDs as literal text (#5314)
+- fix(presets): report catalog fallback order after removal (#5313)
+- fix(workflows): coerce numeric strings for == and != like ordering operators (#5310)
+- Update Model Routing Governance preset to v0.2.8 (#5341)
+- ci: consolidate lint and dependency audit jobs (#5301)
+- feat(workflows): add per-step reasoning effort and context size settings (#5248)
+- [extension] Update Quality Gates (Enforcement Layer) extension to v0.6.1 (#5264)
+- ci: focus default Python matrix on minimum and maintained releases (#5302)
+- [extension] Add Sanduq Progress Report extension to community catalog (#5300)
+- docs: document shared integration and workflow-step APIs (#5296)
+- docs: add constitution-only persistence and separate evolution guidance (#5299)
+- fix: use printf instead of echo for feature description to avoid -n/-e/-E option interpretation (#5247)
+- Add User Manual extension to community catalog (#5295)
+- docs: add Project Room to community friends (#5298)
+- chore: release 1.3.2, begin 1.3.3.dev0 development (#5297)
+
+## [1.3.2] - 2026-11-06
+
+### Changed
+
+- [extension] Add Assure extension to community catalog (#5293)
+- Update Sanduq Workflow to v2.3.2 (#5292)
+- docs: clarify uvx environment caching (#5291)
+- ci: streamline routine Python test matrix (#5290)
+- docs: align existing-project examples with Copilot skills (#5288)
+- docs: link installation prerequisites to integration directory (#5287)
+- chore(deps): bump astral-sh/setup-uv from 10.0.1 to 10.3.3 (#5280)
+- community: update Model Routing Governance to v0.2.6 (#5279)
+- chore(deps): bump actions/setup-dotnet from 6.0.0 to 6.1.0 (#5281)
+- docs: correct offline Windows PowerShell prerequisite (#5277)
+- ci: add Python 3.15 to test and audit matrices (#5278)
+- docs: standardize local development on a checkout virtualenv (#5276)
+- fix(integrations): refresh the fallback's manifest hashes on uninstall (#5274)
+- Add deja-vu session recall extension to community catalog (#5255)
+- docs: align installation verification with Copilot skills (#5275)
+- Add Illustrate extension to community catalog (#5273)
+- Add Pull Request Workflow extension to community catalog (#5268)
+- Add Sanduq Workflow extension to community catalog (#5266)
+- Add GitHub Project Lifecycle Sync extension to community catalog (#5265)
+- chore: release 1.3.1, begin 1.3.2.dev0 development (#5271)
+
+## [1.3.1] - 2026-11-05
+
+### Changed
+
+- Update Quality Gates (Enforcement Layer) extension to v0.6.0 (#5253)
+- fix(catalogs): name a scheme-less catalog URL instead of reporting "got ://" (#5251)
+- fix(extensions): keep git warnings from failing initialize-repo.ps1 on Windows PowerShell 5.1 (#5252)
+- fix(workflows): reject non-JSON constants in from_json (#5250)
+- docs: give workflow steps a dedicated category (#5243)
+- docs: refresh homepage figures and community examples (#5242)
+- Update DocGuard — CDD Enforcement to v0.46.0 (#5238)
+- Update Agent Parity Governance preset to v0.4.5 (#5236)
+- docs: consolidate overview navigation and source pages (#5234)
+- fix(agent-context): skip non-file plan candidates (#5222)
+- docs: add October 2026 newsletter (#5235)
+- docs: organize usage guides under How to (#5230)
+- docs: extend project history through early November 2026 (#5231)
+- docs: simplify integrations navigation dropdown (#5229)
+- Update Quality Gates (Enforcement Layer) extension to v0.5.1 (#5228)
+- docs: consolidate bundle documentation and remove unusable examples (#5226)
+- Update Cross-Platform Governance preset to v0.2.5 (#5218)
+- docs: consolidate and correct workflow documentation (#5225)
+- fix(cli): don't self-upgrade uv tool installs on Windows (#5149)
+- chore: release 1.3.0, begin 1.3.1.dev0 development (#5224)
+
+## [1.3.0] - 2026-11-03
+
+### Changed
+
+- docs: consolidate and correct preset documentation (#5223)
+- [bug-fix] Fix oversized-number-crash: bound Python --number parsing (#5200)
+- docs: consolidate and correct extension documentation (#5221)
+- fix: detect relocated uv and pipx tool installations (#5103)
+- chore(ci): test Python 3.11 and 3.12 (#5220)
+- fix: invoke registered command hook only once (#5219)
+- [Copilot Dreams] Avoid rejecting supported extension submissions (#5216)
+- fix(cline): keep .md extension on speckit.* file names in command bodies (#5168)
+- feat(integrations): add process_registered_command hook with source_id (#5215)
+- [preset] Update A11Y Governance preset to v0.4.6 (#5212)
+- feat!: remove taskstoissues from core (#5053)
+- Add Guildwork: request, verdict, register extension to community catalog (#5214)
+- fix(extensions): stop the git extension's fetch from waiting on a credential prompt (#5201)
+- fix(workflows): decode code-page shell output in Python's UTF-8 mode (#5209)
+- feat(workflows): parse workflow expressions with a Lark LALR grammar (#5171)
+- feat(copilot): add --no-model-invocation integration option (#5118)
+- fix: preserve Windows drive paths in bundle catalog config (#5205)
+- fix(extensions): skip catalog entries without a version on update (#5108)
+- feat(integrations): add a preflight_setup() hook that runs before shared writes (#5198)
+- chore: release 1.2.6, begin 1.2.7.dev0 development (#5211)
+
+## [1.2.6] - 2026-11-02
+
+### Changed
+
+- feat(droid): add --no-model-invocation integration option (#5116)
+- fix(extensions): make extension add name optional with --from (#5197)
+- fix(extensions): skip non-UTF-8 catalog responses (#5196)
+- feat: add `specify workflow definition` for run-scoped definitions (#4912)
+- fix(integrations): refresh manifest hashes after init --force and switch rollback (#5193)
+- fix(workflows): stop dispatching "None" as command step arguments (#5016)
+- feat(workflows): add opt-in strict shell execution (#5181)
+- chore(deps): bump DavidAnson/markdownlint-cli2-action (#5191)
+- chore(deps): bump the codeql-action group with 2 updates (#5189)
+- fix: reject symlinked integration state (#5176)
+- fix: reject trailing newlines in extension IDs (#5186)
+- fix: reject trailing newlines in preset IDs (#5188)
+- fix(templates): start spec.md from the composed spec-template (#5187)
+- docs: move extension API reference into documentation (#5174)
+- Update iSAQB Architecture Governance preset to v0.2.5 (#5183)
+- fix: reject unsafe self-upgrade installer paths (#5172)
+- fix(bundles): refuse to build when bundle.yml or README.md is a symlink (#5169)
+- docs(assess): clarify README invocation guidance (#5068)
+- fix(integrations): refresh manifest hashes after preset registration on switch and use (#5145)
+- chore: release 1.2.5, begin 1.2.6.dev0 development (#5167)
+
+## [1.2.5] - 2026-10-28
+
+### Changed
+
+- docs: publish extension development guide on docs site (#5166)
+- docs: publish extensions overview and navigation (#5165)
+- fix(extensions): load top-level defaults from extension.yml (#5164)
+- fix(bundles): reject integration mappings without an id (#5161)
+- docs: publish extension publishing guide on the docs site (#5163)
+- feat(workflows): expose installed workflow listing through MCP (#5115)
+- fix(extensions): reject hook commands that are not strings (#5146)
+- fix(workflows): accept equivalent version spellings in archive updates (#5155)
+- Add Domain Spec Maintenance extension to community catalog (#5162)
+- Update Architecture Governance preset to v0.6.5 (#5153)
+- Update Quality Gates (Enforcement Layer) extension to v0.5.0 (#5151)
+- Update SFSpeckit — Salesforce Spec-Driven Development to v2.0.1 (#5154)
+- docs(workflows): correct filtered-count comparison guidance (#5148)
+- fix: validate collected extension events (#5133)
+- test(workflows): pin untested workflow expression behavior (#5130)
+- fix(presets): treat non-mapping command frontmatter as empty (#5125)
+- fix(workflows): handle undecodable shell output as a step failure (#5064)
+- fix(vibe): keep user comments that follow a managed hook block (#5109)
+- [extension] Add Shared Knowledge extension to community catalog (#5140)
+- chore: release 1.2.4, begin 1.2.5.dev0 development (#5142)
+
+## [1.2.4] - 2026-10-27
+
+### Changed
+
+- Update Secure Development Assurance Governance preset to v0.1.8 (#5139)
+- feat(bundles): allow bundles to reference other bundles (#5067)
+- fix: report a non-file .extensionignore or .presetignore as a validation error (#5131)
+- fix(presets): attribute core templates with overrides-prefixed names correctly (#5129)
+- ci: select pytest worker count automatically (#5132)
+- feat(vibe): add --no-model-invocation integration option (#5119)
+- refactor(workflows): split the expression evaluator into a package (#5114)
+- fix: make bundle step refresh rollback transactional (#4827)
+- Update Security Governance preset to v0.7.4 (#5128)
+- Update Quality Gates (Enforcement Layer) extension to v0.4.2 (#5127)
+- Update Product Spec Extension to v2.1.0 (#5126)
+- Fix local bundle installation for uppercase .ZIP artifacts (#5106)
+- fix: preserve feature numbering during reinitialization (#5101)
+- fix: retain event hooks when override omits events (#5102)
+- feat(auth): support GitHub CLI credentials (#4960)
+- fix(integrations): pass the Junie dispatch prompt via --task (#5065)
+- chore(deps): bump the codeql-action group with 2 updates (#5066)
+- Add CSDD — Controlled Spec-Driven Development extension to community catalog (#5062)
+- Add Entalpa to Community Friends (#4993)
+- chore: release 1.2.3, begin 1.2.4.dev0 development (#5063)
+
+## [1.2.3] - 2026-10-22
+
+### Changed
+
+- Feat/4913 workflow mcp inventory (#5054)
+- docs: correct built-in workflow step source paths (#5059)
+- fix(events): preserve dispatcher ownership during cleanup (#5055)
+- feat: add .presetignore support (#5020)
+- fix(scripts): write --json output of the Python helpers as ASCII (#5048)
+- Update Linear Weave extension to v1.0.2 (#5049)
+- fix(events): preserve unowned Vibe hooks files (#4646)
+- ci: shorten test runs with two workers and faster fixture shutdown (#5051)
+- fix(powershell): treat bracketed feature paths literally (#4970)
+- fix(cli): align integration guidance with available output (#5041)
+- fix(integrations): map Pi JSON dispatch to --mode json (#5043)
+- docs: organize agent-specific integration documentation (#5034)
+- feat(integration): add none for shared scaffolding only (#5030)
+- fix(extensions): reject malformed catalog entries before removal (#5033)
+- fix(integrations): map Kimi Code JSON dispatch to --output-format stream-json (#5031)
+- docs: streamline README onboarding and process guides (#5029)
+- docs: distinguish extension events from hooks (#5026)
+- fix(workflows): keep integer number inputs exact instead of rounding them (#5027)
+- docs: say how to replace an older install before specify init (#5004)
+- chore: release 1.2.2, begin 1.2.3.dev0 development (#5024)
+
+## [1.2.2] - 2026-10-19
+
+### Changed
+
+- Update SpecKit Grill Me extension to v1.0.2 (#5023)
+- fix(workflows): report a run failed by a raised step error under --json (#5015)
+- docs: point the upgrade guide's Copilot checks at .github/skills (#5010)
+- fix(events): leave JSON hook configs untouched when nothing is owned (#5017)
+- fix(extensions): scaffold new config templates on extension update (#5011)
+- fix(integrations): drop unsupported --model flag from ZCode dispatch (#5009)
+- fix(bundles): reject non-positive preset and extension priorities in validation (#5012)
+- fix(integrations): validate required options before switch uninstalls (#5008)
+- fix(presets): reject malformed catalog entries before removal (#4992)
+- Document the implemented extension architecture (#4978)
+- fix(bundles): don't refresh installed components on a repeated bundle init (#4963)
+- chore(deps): bump actions/download-artifact from 8.0.1 to 8.0.2 (#4989)
+- chore(deps): bump actions/setup-node from 7.0.0 to 7.1.0 (#4987)
+- Update Applied Epistemic Engineering extension to v1.5.2 (#5000)
+- Update DocGuard — CDD Enforcement to v0.45.1 (#5001)
+- Update Evaluator Contract extension to v1.1.2 (#4999)
+- Update Applied Epistemic Engineering extension to v1.5.1 (#4995)
+- chore(deps): bump the codeql-action group with 2 updates (#4985)
+- docs: define shared catalog contracts (#4977)
+- chore: release 1.2.1, begin 1.2.2.dev0 development (#4996)
+
+## [1.2.1] - 2026-10-16
+
+### Changed
+
+- docs: add catalog reference (#4976)
+- Update Applied Epistemic Engineering extension to v1.5.0 (#4982)
+- Update Evaluator Contract extension to v1.1.1 (#4980)
+- test(integrations): characterize delivery boundaries (#4975)
+- fix(extensions): list commands the way the active agent registers them (#4964)
+- feat(workflows): add opt-in output capture to command and prompt steps (#4957)
+- docs: add README capability map (#4974)
+- docs: target Windows PowerShell 5.1 (#4973)
+- docs(mcp): document the first-class version and artifact tools (#4969)
+- fix(workflows): load custom steps before update (#4768)
+- Add gh-address-cr extension to community catalog (#4971)
+- [bug-fix] Fix missing-plan-template: reject empty plan setup (#4962)
+- fix(powershell): preserve plans in literal feature paths (#4956)
+- fix(extensions): delete the catalog config when the last entry is removed (#4909)
+- fix(integrations): move extension artifacts on integration uninstall (#4911)
+- fix(integrations): show hyphenated command names for docker-agent and junie (#4910)
+- Update Reconcile Extension to v1.3.1 (#4950)
+- docs: add Korean (한국어) README (#4939)
+- docs: distinguish extension reconciliation from core SDD (#4948)
+- chore: release 1.2.0, begin 1.2.1.dev0 development (#4949)
+
+## [1.2.0] - 2026-10-13
+
+### Changed
+
+- fix: explain community submission title mismatches (#4946)
+- fix(workflows): confine workflow and step catalog cache writes (#4931)
+- docs: clarify delivery versus post-delivery spec persistence (#4945)
+- fix(bundles): allow newer packaged patch releases with warnings (#4942)
+- Update Applied Epistemic Engineering extension to v1.4.0 (#4941)
+- Update Applied Epistemic Engineering extension to v1.3.0 (#4936)
+- Persist project symlink policy at command boundaries (#4934)
+- [extension] Update DocGuard — CDD Enforcement extension to v0.44.3 (#4927)
+- fix(workflows): skip the right side of and/or when the left side decides (#4923)
+- Update OpenProject preset to v1.0.3 (#4928)
+- fix: narrow exceptions in get_speckit_version() from Exception to specific types (#3917)
+- Update adrkit extension to v0.1.5 (#4932)
+- Update OpenProject Integration extension to v0.2.0 (#4929)
+- feat(claude): add --no-model-invocation integration option (#4919)
+- Add built-in GitHub workflow step (#4905)
+- Add scoped FileHelper foundation for filesystem policy (#4908)
+- feat: add maintainer-triggered PR description assessment (#4902)
+- Update Architecture Governance preset to v0.6.2 (#4907)
+- Update Security Governance preset to v0.7.1 (#4903)
+- chore: release 1.1.3, begin 1.1.4.dev0 development (#4904)
+
+## [1.1.3] - 2026-10-09
+
+### Changed
+
+- Update Intake Sequencing Governance preset to v0.2.8 (#4900)
+- feat(bundles): reconcile exact component pins and version conflicts (#4844)
+- feat(workflows): compose workflows with a unified execution tree (#4764)
+- [extension] Update Applied Epistemic Engineering extension to v1.2.0 (#4895)
+- Update Intake Review Governance preset to v0.2.4 (#4894)
+- Add Epic extension to community catalog (#4896)
+- feat: automate community workflow step submissions (#4873)
+- Add OpenProject Integration extension to community catalog (#4893)
+- Add OpenProject Work Packages preset to community catalog (#4897)
+- Update Verified Codebase Context preset to v1.1.0 (#4898)
+- feat: support catalog-installed external agent adapters (#4862)
+- feat(mcp): add artifact info adapter (#4885)
+- Add lifecycle hooks to the bug workflow (#4878)
+- refactor(artifact): extract info operation (#4882)
+- Deprecate the core taskstoissues command (#4879)
+- [extension] Update Quality Gates (Enforcement Layer) extension to v0.4.1 (#4880)
+- docs: define integration delivery and design review boundaries (#4881)
+- fix(workflows): keep non-ASCII text readable in run artifacts (#4877)
+- community: add decision v0.9.0 workflow step catalog entry (#4872)
+- chore: release 1.1.2, begin 1.1.3.dev0 development (#4871)
+
+## [1.1.2] - 2026-10-07
+
+### Changed
+
+- feat(mcp): add first-class artifact list tool (#4867)
+- fix(workflows): remove the catalog source shown at the listed index (#4870)
+- fix(bundler): resolve the active integration like the canonical reader (#4541)
+- fix(workflows): an interrupted gate prompt must not approve the gate (#4529)
+- [preset] Update Intake Authoring Governance preset to v0.3.7 (#4838)
+- fix(workflows): state the equal-priority tie-break in 'workflow resolve' output (#4542)
+- feat: add --json to preset info and extension info (#4833)
+- feat(bundles): select exact bundle catalog releases (#4849)
+- fix(bundler): treat an explicitly null catalog field as empty, not "None" (#4532)
+- refactor(artifact): extract list operation (#4866)
+- fix(bundler): report a newline-containing version constraint instead of crashing (#4538)
+- feat(mcp): add first-class version tool (#4864)
+- refactor(version): extract shared operation (#4863)
+- feat(workflows): add workflow step submission intake (#4861)
+- docs: define shared CLI and MCP command architecture (#4847)
+- Add AttackTree extension to community catalog (#4859)
+- Update SpecKit Companion extension to v0.24.0 (#4858)
+- Automatically prioritize bundle submissions (#4856)
+- Update SpecAssay preset to v0.5.6 (#4854)
+- chore: release 1.1.1, begin 1.1.2.dev0 development (#4860)
+
+## [1.1.1] - 2026-10-06
+
+### Changed
+
+- Update SpecAssay bundle to v0.5.6 (#4855)
+- Update SpecAssay Check extension to v0.5.6 (#4853)
+- chore(triage): prioritize preset submissions (#4848)
+- Automatically prioritize extension submissions (#4845)
+- fix(bundles): install pinned catalog releases via exact-release selection (#4753)
+- feat(integrations): expose versioned catalog metadata (#4841)
+- fix(workflows): init step must not replace init's own error with "SystemExit: 1" (#4530)
+- feat(workflows): select exact step catalog releases (#4840)
+- feat(presets): select exact catalog releases (#4823)
+- fix(bundler): let 'catalog remove' delete a project source overriding a built-in (#4533)
+- Update Quality Gates (Enforcement Layer) extension to v0.3.6 (#4837)
+- fix(bundles): reject non-ASCII digits in SemVer identifiers (#4835)
+- Updating the ad hoc project to the tenant url (#4828)
+- feat(workflows): add upper, lower, split, length, and to_json expression filters (#4766)
+- Revert community submission intake and outcome reporting changes (#4831)
+- fix: recognize community submission types and report workflow outcomes (#4829)
+- feat(mcp): add experimental version-only stdio server (#4822)
+- fix: apply required agentic workflow labels (#4824)
+- feat(version): print complete version information as JSON (#4821)
+- chore: release 1.1.0, begin 1.1.1.dev0 development (#4820)
+
+## [1.1.0] - 2026-10-02
+
+### Changed
+
+- chore(deps): bump the codeql-action group with 2 updates (#4809)
+- Validate community preset submissions before opening catalog PRs (#4787)
+- fix: use bounded read for workflow catalog HTTP responses (#3766)
+- [extension] Update Archive Extension to v1.4.0 (#4818)
+- [bug-fix] Fix non-latin-feature-names: preserve Unicode feature names (#4780)
+- [extension] Add Conformidad Software Humano extension to community catalog (#4812)
+- Add Software Humano preset to community catalog (#4816)
+- [extension] Add Log Intake (logreduce) extension to community catalog (#4813)
+- Update Quality Gates extension to v0.3.5 (#4814)
+- feat(workflows): install custom step types from local dirs and archives (#4769)
+- fix(integrations): stop dispatching workflow steps to SHAI (#4791)
+- Add September 2026 newsletter (#4811)
+- fix(workflows): split expression operators across any whitespace (#4801)
+- fix(authentication): support GHE.com release asset downloads (#4807)
+- feat(extensions): select exact catalog releases (#4726)
+- Register extension commands and skills for generic integration (#4785)
+- feat(workflows): select exact workflow catalog releases (#4788)
+- fix(bundles): verify pins of independently installed components (#4789)
+- Update Intake Authoring Governance to v0.3.5 (#4779)
+- chore: release 1.0.13, begin 1.0.14.dev0 development (#4790)
+
+## [1.0.13] - 2026-09-29
+
+### Changed
+
+- community: add Raaghu Spec Kit Azure DevOps extension to friends (#4782)
+- feat(extensions): add bundled `github` extension for taskstoissues (#4488)
+- fix(integrations): drop invalid --model/--output-format flags from Vibe dispatch (#4784)
+- Update Superpowers Implementation Bridge extension to v1.3.0 (#4783)
+- fix(workflows): evaluate parenthesised expressions (#4417)
+- fix(workflows): resolve negative list indices in expressions (#4416)
+- docs: explain how Spec Kit uses an agentic SDLC (#4774)
+- fix(copilot): detect copilot.exe on Windows instead of assuming copilot.cmd (#4758)
+- fix: keep non-ASCII text readable in merged JSON settings files (#4773)
+- Added openspec extension (#4765)
+- feat(integrations): add MiniMax Code (mcode) integration (#4644) (#4645)
+- docs(community): add Specstride to Community Friends (#4762)
+- docs: clarify feature directories may live outside the project root (#4739)
+- fix(scripts): honor SPECKIT_PYTHON override for preset manifest parsing (#4445)
+- chore: clarify stale issue and PR guidance (#4772)
+- Update OWASP LLM Threat Model extension to v2.1.2 (#4771)
+- docs: correct workflow publishing security-review claim, add catalog vetting notes (#4736)
+- [preset] Update Intake Sequencing Governance preset to v0.2.6 (#4761)
+- [extension] Add Test Validation extension to community catalog (#4760)
+- chore: release 1.0.12, begin 1.0.13.dev0 development (#4759)
+
+## [1.0.12] - 2026-09-25
+
+### Changed
+
+- fix(workflows): reject a multi-argument filter call in expressions (#3893)
+- feat(auth): add Bitbucket authentication provider (#4629)
+- Add Agentstandards bundle to community catalog (#4751)
+- docs: consolidate design guidance and contribution guidelines (#4752)
+- Add Agentstandards Task Gate preset to community catalog (#4749)
+- fix(alquimia): render `/speckit-<name>` invocations for the skills-only Alquimia agent (#4137)
+- [preset] Update Intake Review Governance preset to v0.2.3 (#4748)
+- refactor(presets): split domain internals into private modules (#4747)
+- chore(deps): bump the codeql-action group with 2 updates (#4742)
+- Add Agentstandards Architecture Council extension to community catalog (#4730)
+- fix(ci): make the markdownlint job lint files again (#4526) (#4584)
+- Update SpecAssay community bundle to v0.5.2 (#4737)
+- Update SpecAssay Check extension to v0.5.2 (#4735)
+- [preset] Update SpecAssay preset to v0.5.2 (#4717)
+- fix: sync integration manifest hashes after preset re-registration on upgrade (#4697)
+- [extension] Update OKF Knowledge Bundle Generator to v0.9.2 (#4700)
+- Update Intake Authoring Governance preset to v0.3.4 (#4716)
+- fix: eliminate TOCTOU races in catalog_fetch() for file:// and bare path URLs (#3910)
+- fix: add ValueError guard for timeout in _build_opencode_plugin (#3973)
+- chore: release 1.0.11, begin 1.0.12.dev0 development (#4723)
+
+## [1.0.11] - 2026-09-24
+
+### Changed
+
+- feat: make catalog add idempotent across all catalog families (#4505) (#4543)
+- [extension] Update SpecAssay Check extension to v0.5.1 (#4703)
+- Add Spec Kit Design System extension to community catalog (#4707)
+- [extension] Update Applied Epistemic Engineering extension to v1.0.1 (#4699)
+- fix(integrations): remove duplicate Forge dispatch override (#4714)
+- fix(deps): drop platformdirs, which is never imported (#4675)
+- [preset] Update SpecAssay preset to v0.5.1 (#4706)
+- docs: add Japanese (日本語) README (#4560)
+- fix(integrations): drop invalid --model/--output-format flags from Forge dispatch (#4667)
+- fix: ensure idempotent project-relative path rewriting in CommandRegistrar (#4553)
+- feat(scripts): add SPECIFY_FEATURE_NO_PERSIST env var to suppress feature.json writes (#4128) (#4129)
+- Add Project Statistics Governance preset to community catalog (#4704)
+- [extension] Add ThreatSpec extension to community catalog (#4701)
+- fix(integrations): dispatch Forge via prompt flag only (#4668)
+- [preset] Add Database Standards preset to community catalog (#4702)
+- Add NIEM Information Exchanges preset to community catalog (#4698)
+- docs: add Spec Kit Workflow Cockpit to community friends (#4606) (#4630)
+- fix: restore community archive validation and compare submitted checksums (#4689)
+- chore: refactor root command adapters (#4687)
+- chore: release 1.0.10, begin 1.0.11.dev0 development (#4686)
+
+## [1.0.10] - 2026-09-22
+
+### Changed
+
+- fix(workflows): stop list-literal-then-index expressions silently corrupting (#4572)
+- chore: refactor self command domain (#4685)
+- fix(integrations): stop frontmatter injection gluing onto a missing trailing newline (#4570)
+- chore: refactor event domain layout (#4683)
+- Fix #4345 (2/4): patch-bump drifted bundled extension versions and sync the catalog (#4394)
+- fix(workflows): validate persisted step result shapes (#4399)
+- chore: organize authentication domain (#4678)
+- feat: report the OpenSSL runtime in `specify version` (#4556)
+- fix(agy): enhance Antigravity CLI compatibility and execution flags (#4612)
+- refactor: organize workflow CLI commands (#4673)
+- docs: add star history chart (#4672)
+- refactor: organize artifact CLI commands (#4671)
+- fix(workflows): refuse `overlay add` that would overwrite a different overlay (#4141)
+- refactor: reorganize bundle CLI commands (#4663)
+- refactor: organize integration CLI commands (#4662)
+- refactor: organize preset CLI commands (#4657)
+- fix(integrations): declare OpencodeIntegration multi_install_safe (#4620) (#4625)
+- [preset] Update Autonomous Run Governance preset to v0.4.4 (#4586)
+- Add `preset update` convenience wrapper (#4599)
+- chore: release 1.0.9, begin 1.0.10.dev0 development (#4658)
+
+## [1.0.9] - 2026-09-21
+
+### Changed
+
+- fix(integrations): dispatch Amp via execute mode (#4581)
+- feat(bundles): first-party bugfix and assess bundles with bundled workflows (#4504)
+- fix(workflows): reject a non-integer or out-of-range current_step_index in RunState resume (#4325)
+- fix(extensions): ignore non-mapping extension.yml `config` section (#4323)
+- fix(workflows): keep an overlay's `replace` when the same overlay also inserts on that anchor (#4140)
+- Refactor extension CLI command structure (#4641)
+- fix(workflows): exempt bug-fix from PR-count confirmation (#4636)
+- fix: allow community submission archive validation (#4622)
+- fix: clarify converge assessment of completion claims (#4621)
+- fix(workflows): exempt catalog automation from PR-count confirmation (#4607)
+- Update Ralph Loop extension to v1.5.0 (#4593)
+- [extension] Add AgentPay Pre-Pay Audit extension to community catalog (#4611)
+- Update Keel Connect extension to v2.3.1 (#4632)
+- chore(deps): bump the codeql-action group with 2 updates (#4623)
+- Update DocGuard extension to v0.41.6 (#4633)
+- fix: skip codex config.toml rewrite when there's nothing to merge (#4564)
+- fix(agy): support --model, --add-dir workspace, and pre-prompt extra args (#4481)
+- Remove a dead case pattern in common.sh (SC2221/SC2222) (#4605)
+- fix: support SKILL.md rendering for the generic integration (#4562)
+- chore: release 1.0.8, begin 1.0.9.dev0 development (#4619)
+
+## [1.0.8] - 2026-09-17
+
+### Changed
+
+- [extension] Update Verify Tasks extension to v1.2.0 (#4617)
+- docs: explain contract-driven development for component interfaces (#4609) (#4616)
+- chore: upgrade community workflows to gh-aw v0.88.7 (#4615)
+- Raise bug-fix workflow credit cap and run pytest from PATH (#4508)
+- Add Applied Epistemic Engineering extension to community catalog (#4595)
+- fix(extensions): reject aliases that shadow core commands (#4558)
+- fix: strip `scripts:` from extension command frontmatter in command mode (#4559)
+- docs: require agent, model, and settings in AI disclosure (#4512)
+- docs: update release process guide (#4502)
+- [extension] Update Status Report extension to v1.4.2 (#4585)
+- fix: warn when feature names have an empty suffix (#4575)
+- chore: upgrade bug-fix and bug-test to gh-aw v0.88.7 (#4604)
+- fix(workflows): load custom steps before add (#4473)
+- fix(github-http): validate release asset metadata URLs (#4438)
+- Add OpenUP Governance preset to community catalog (#4596)
+- Add OpenUP Governed Lifecycle extension to community catalog (#4598)
+- Update Azure Cosmos DB extension to v0.2.0 (#4602)
+- Update adrkit extension to v0.1.4 (#4600)
+- chore: upgrade feature-assess to gh-aw v0.88.7 (#4546)
+- chore: release 1.0.7, begin 1.0.8.dev0 development (#4592)
+
+## [1.0.7] - 2026-09-15
+
+### Changed
+
+- fix(integrations): dispatch bob commands via `bob run` (#4492)
+- Bound speckit.clarify planning deferral to implementation details (#4507)
+- docs: simplify README around three processes (#4591)
+- chore(deps): bump actions/deploy-pages from 5.0.0 to 5.0.1 (#4517)
+- feat: add artifact-owned contribution lookup (#4550)
+- feat: expose hook contributions via specify artifact (#4348)
+- Update DocGuard — CDD Enforcement extension to v0.34.9 (#4545)
+- [extension] Update MAQA — Multi-Agent & Quality Assurance extension to v0.3.1 (#4544)
+- feat: add `specify artifact` introspection (#4305)
+- fix: require explicit refresh for bundle manifest changes (#4477)
+- fix(workflows): harden community submission workflows (#4510)
+- [extension] Add GitHub Issue Triage extension to community catalog (#4539)
+- Fix catalog-latest-url-bypass: require tag-pinned catalog download URLs (#4194)
+- refactor(workflows): let the evaluator report its own leaves (#4274) (#4460)
+- [preset] Add Secure Development Assurance Governance preset (#4513)
+- Add Product Definition as Code (PDaC) extension to community catalog (#4514)
+- feat: add JSON output to preset and extension lists (#4218)
+- docs: exempt repository maintenance workflows from PR throttle (#4499)
+- chore: refresh bug-assess workflow with gh-aw v0.88.7 (#4497)
+- chore: release 1.0.6, begin 1.0.7.dev0 development (#4511)
+
+## [1.0.6] - 2026-09-10
+
+### Changed
+
+- fix(events): cap stdin in the generated dispatcher, not just the CLI command (#4337)
+- docs(core): SPECIFY_FEATURE sets the feature label, not the feature directory (#3786)
+- chore: shorten stale timeline to 60 days stale, 30 days to close (#4503)
+- [extension] Update Spec Kit Schedule extension to v0.7.4 (#4498)
+- [preset] Update Inventory Alignment preset to v0.1.1 (#4494)
+- Update Spec Inventory extension to v0.1.1 (#4496)
+- docs: document contribution evidence gate and label taxonomy (#4478)
+- feat(workflows): add per-step integration configuration (#4425)
+- fix: preserve extension authors in generated skills (#4459)
+- Add ProductShape PRODUCT workflows extension to community catalog (#4485)
+- Update AgentPay x402 extension to v1.1.0 (#4482)
+- Update Figma Starter extension to v1.1.0 (#4490)
+- Fix #4345 (3/4): CI guard requiring version bumps on bundled extension changes (#4395)
+- fix(templates): report an unreadable extensions.yml instead of skipping hooks silently (#4456)
+- Add concise code review skill (#4471)
+- docs(templates): clarify /constitution's Sync Impact Report is temporary, review-only material (#4431) (#4432)
+- fix(bundler): re-read the step registry when rolling back a failed step refresh (#4139)
+- Fix August newsletter review findings (#4444)
+- docs: resolve assess clarifications by editing artifacts in place (#4402)
+- chore: release 1.0.5, begin 1.0.6.dev0 development (#4479)
+
+## [1.0.5] - 2026-09-08
+
+### Changed
+
+- Update OKF Knowledge Bundle Generator to v0.5.0 (#4475)
+- Update BrownKit extension to v1.2.0 (#4474)
+- chore(deps): bump the codeql-action group with 2 updates (#4436)
+- fix(tasks): require field constraints from data-model.md in generated tasks (#4430)
+- fix(workflows): reject falsy non-mapping step.yml in step add (#4321)
+- fix(cline): stop unrelated prose from suppressing the hook command note (#4150)
+- Add the August 2026 newsletter (#4442)
+- Update Linear Integration extension to v0.8.0 (#4428)
+- fix(presets): reject falsy non-mapping catalog config shapes (#4320)
+- docs(workflows): sync the reference copy with the shipped workflow (#4424)
+- fix(scripts): name setup-plan's feature directory key FEATURE_DIR (#4397)
+- fix(workflows): require a 'steps' body on while and do-while loops (#4149)
+- Add Evaluator Contract extension to community catalog (#4420)
+- fix: remove unused scope input from bundled speckit workflow (#4401)
+- feat(integrations): add Muse Code (muse) agent integration (#4413)
+- feat(workflows): add workflow slots (#4352)
+- fix(scripts): make bash branch-name sanitizing match the Python and PowerShell twins (#4286)
+- allow hyphen in command ref token names (#4356)
+- [extension] Add Axi Extension to community catalog (#4412)
+- chore: release 1.0.4, begin 1.0.5.dev0 development (#4411)
+
+## [1.0.4] - 2026-09-02
+
+### Changed
+
+- fix(scripts): stop wrap composition looping on a token in core content (#4396)
+- [extension] Update Charter extension to v0.6.1 (#4409)
+- fix(workflows): keep non-ASCII text readable in written overlay files (#4148)
+- fix(workflows): report overlay operation keys in declaration order (#4146)
+- fix: skip corrupted state.json in list_runs() instead of aborting (#3904)
+- fix(rovodev): guard non-string prompt names when merging prompts.yml (#4145)
+- fix: narrow bare except Exception in preset command reconciliation (#3842)
+- fix(workflows): refuse a filter mixed with a comparison operator instead of silently mis-binding it (#3894)
+- fix: escape Rich markup in workflow error output (#3837)
+- fix: add JSON error handling to auth config loader (#3836)
+- fix: use missing_ok=True in extension ZIP cleanup (#3870)
+- feat(presets): let a preset declare a required extension (#4250)
+- fix(bundler): reject unsupported catalog payload versions (#4090)
+- fix(extensions): install bundled extension updates from the local package (#4351)
+- docs: clarify autonomous PR handling (#4392)
+- fix(workflows): reject malformed step config on add (#4087)
+- fix(powershell): stop create-new-feature crashing on a non-Latin description (#4138)
+- fix(bundler): treat an explicit-null records field as missing, not "None" (#4136)
+- Add DeepSeek Harness (DSH) integration (#4336)
+- chore: release 1.0.3, begin 1.0.4.dev0 development (#4391)
+
+## [1.0.3] - 2026-09-01
+
+### Changed
+
+- fix(workflows): reject malformed step config on remove (#4095)
+- fix(workflows): reject malformed workflow config on remove (#4096)
+- fix(events): skip unreadable extension manifests (#4089)
+- docs(extensions): fix private catalog FAQ command (#4373)
+- [extension] Add Vurnix Honest Gate extension to community catalog (#4388)
+- fix(presets): fail closed on unreadable provenance (#4092)
+- docs: explain how Spec Kit dogfoods itself (#4381)
+- add --require-spec to check-prerequisites (#4367)
+- fix(ci): harden PyPI release tag handling (#4386)
+- fix(github-http): reject malformed explicit URL ports (#4372)
+- fix: scaffold extension config when installing via bundler (#4285)
+- fix: reject unknown setup-plan arguments (#4371)
+- feat(docker-agent): add Docker Agent integration (#4302)
+- fix(workflows): reject a condition that is spliced into text, not evaluated (#4292)
+- fix(bundler): pass explicit workflow_add options from bundle install (#4284)
+- test(bundle): join across wrap points in the build output-path assertion (#4280)
+- chore(deps): bump the codeql-action group with 2 updates (#4357)
+- [extension] Update Spec Kit Figma extension to v3.1.1 (#4377)
+- fix(presets): reject falsy non-mapping catalog roots (#4088)
+- chore: release 1.0.2, begin 1.0.3.dev0 development (#4379)
+
+## [1.0.2] - 2026-08-31
+
+### Changed
+
+- [extension] Add Jira Mirror extension to community catalog (#4376)
+- [extension] Add AgentDocx SpecKit V2 extension to community catalog (#4369)
+- fix(bundler): reject non-string catalog entry tag members (#4318)
+- fix(auth): reject malformed URL ports before credential matching (#4362)
+- fix: decode feature.json as UTF-8 in Windows PowerShell (#4359)
+- fix(events): stop falling back to a fake "pwsh" argv when no launcher exists (#4340)
+- Add Pre-Spec Cards extension to community catalog (#4365)
+- docs(workflows): document Python init script support (#4331)
+- fix(presets): validate catalog URL port, not just hostname (#4341)
+- Add Verified Codebase Context preset to community catalog (#4344)
+- fix(events): stop `event run` crashing on every piped stdin payload (#4326)
+- Add Taco Review extension to community catalog (#4322)
+- Update SpecKit Grill Me extension to v1.0.1 (#4317)
+- [extension] Update BDD extension to v1.0.3 (#4299)
+- Update Parallel Autonomous Run Governance preset to v0.2.6 (#4304)
+- Update SpecAssay bundle to v0.4.12 (#4257)
+- Update SpecAssay preset to v0.4.12 (#4256)
+- Update Archive Extension to v1.3.0 (#4298)
+- Update Reconcile extension to v1.2.1 (#4297)
+- chore: release 1.0.1, begin 1.0.2.dev0 development (#4266)
+
 ## [1.0.1] - 2026-08-21
 
 ### Changed

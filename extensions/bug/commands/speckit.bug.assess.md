@@ -17,7 +17,6 @@ The user input contains the bug description and (optionally) a slug. Treat it as
 1. **Pasted text** — a copy of an issue, a stack trace, an error message, or a freeform description.
 2. **A URL** — a link to a GitHub/GitLab issue, a discussion, a Sentry/log link, a forum thread, or any web page describing the bug. Fetch and read the page content before proceeding.
 3. **A mix** — text plus a URL for additional context.
-4. **An `issue` flag** — `issue` / `--issue` (or `issue=true` / `issue=false`). When present and truthy, this command also files a GitHub issue for the bug after writing the assessment (the "report" phase). See **File the GitHub issue** below.
 
 If both a URL and text are present, fetch the URL and merge its content with the pasted text when forming the bug summary.
 
@@ -71,11 +70,50 @@ In every case, record in `assessment.md`:
 
 Do not attempt to validate the URL by issuing a preflight `HEAD` (or any other) request to "see what it is" — that probe is itself the request the policy gates.
 
+## Pre-Execution Checks
+
+By this point `BUG_SLUG` and `BUG_DIR` have been resolved, so a hook command run in this session can reuse them from the conversation; nothing is passed to it automatically.
+
+**Check for extension hooks (before bug assessment)**:
+- Ensure `BUG_DIR` exists (see Prerequisites) before checking hooks.
+- Check if `.specify/extensions.yml` exists in the project root.
+- If it exists, read it and look for entries under the `hooks.before_bug_assess` key
+- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
+- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
+- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
+  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
+  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
+- For each executable hook, output the following based on its `optional` flag:
+  - **Optional hook** (`optional: true`):
+    ```
+    ## Extension Hooks
+
+    **Optional Pre-Hook**: {extension}
+    Command: `/{command}`
+    Description: {description}
+
+    Prompt: {prompt}
+    To execute: `/{command}`
+    ```
+  - **Mandatory hook** (`optional: false`):
+    ```
+    ## Extension Hooks
+
+    **Automatic Pre-Hook**: {extension}
+    Executing: `/{command}`
+    EXECUTE_COMMAND: {command}
+
+    Wait for the result of the hook command before proceeding to Execution.
+    ```
+    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
+- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+
 ## Execution
 
 1. **Ingest the bug report**
    - If a URL is present, first apply the **URL Trust Policy** above to decide whether to fetch, prompt, or refuse. If the policy permits the fetch, retrieve the page and extract the relevant content (title, description, stack traces, reproduction steps, comments).
    - Capture the verbatim source (URL or pasted block) so it can be quoted in the report.
+   - If a pasted report cannot be understood at all (empty, unrelated, spam), tell the user the verdict is `invalid` with a clear reason and stop immediately. Do not write `assessment.md`, run post-hooks, or proceed to the Completion Report. This early exit does not replace the URL Trust Policy's required recording above or the normal assessment of an intelligible report that turns out not to be a bug.
 
 2. **Summarize the symptom**
    - Reproduce the bug in one or two sentences: what happens, what was expected, under which conditions.
@@ -160,28 +198,52 @@ Do not attempt to validate the URL by issuing a preflight `HEAD` (or any other) 
    - [NEEDS CLARIFICATION: …]
    ```
 
-### File the GitHub issue (report phase — explicit or automatic)
+## Mandatory Post-Execution Hooks
 
-By default, `assess` only writes a **local** assessment; it does **not** file a GitHub issue. "Assess" means *triage*, not *report*. File the issue in one of two ways:
+Only enter this section after writing `assessment.md` in this run. Early stops that produce no report do not run post-hooks or the Completion Report.
 
-1. **Explicit opt-in (per run)**: if the user passed a truthy `issue` / `--issue` flag (or `issue=true`), file the issue now by performing the same procedure as `__SPECKIT_COMMAND_BUG_ISSUE__` for this slug: read the assessment you just wrote, create the GitHub issue via `gh`, and record `BUG_DIR/issue.md`.
-2. **Automatic opt-in (config-driven hook)**: after writing the assessment, check the project's extension hooks for the `after_bug_assess` event (via the extension hook executor / `.specify/extensions.yml`). If an **Automatic Hook** is returned, execute it — the bug extension registers one (`optional: false`, gated by the `auto_create_issue` config) that runs `__SPECKIT_COMMAND_BUG_ISSUE__` for this slug. With `auto_create_issue` set to `true` in `.specify/extensions/bug/bug-config.yml` the hook condition is satisfied, so the issue is filed **automatically** (no further confirmation). If no hook is returned — e.g. the setting is `false` or absent — do not file the issue.
+**You MUST complete this section before reporting completion to the user.**
 
-**Otherwise** (neither path triggered): do not file the issue; only **suggest** the issue step in the report-back below.
+By this point `BUG_SLUG` and `BUG_DIR` have been resolved and the written report is available, so a hook command run in this session can reuse them from the conversation; nothing is passed to it automatically.
 
-When filing, if `gh` / GitHub remote / auth is unavailable, write `BUG_DIR/issue-draft.md` and note it — do not error.
+Check if `.specify/extensions.yml` exists in the project root.
+- If it does not exist, or no hooks are registered under `hooks.after_bug_assess`, skip to the Completion Report.
+- If it exists, read it and look for entries under the `hooks.after_bug_assess` key.
+- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue to the Completion Report.
+- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
+- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
+  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
+  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
+- For each executable hook, output the following based on its `optional` flag:
+  - **Mandatory hook** (`optional: false`) — **You MUST emit `EXECUTE_COMMAND:` for each mandatory hook**:
+    ```
+    ## Extension Hooks
 
-> The `auto_create_issue` config is honored through the `after_bug_assess` hook, not by re-reading the config inline here. That keeps create-issue out of the agent's "optional" path: with the setting enabled the hook is registered as `optional: false` and fires automatically.
+    **Automatic Hook**: {extension}
+    Executing: `/{command}`
+    EXECUTE_COMMAND: {command}
+    ```
+    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
+  - **Optional hook** (`optional: true`):
+    ```
+    ## Extension Hooks
 
-7. **Report back** with:
-   - The slug used and whether it was user-provided, asked-for, or auto-generated. State it on its own line (e.g. `Slug: <BUG_SLUG>`) so it is easy to spot — downstream commands in the same session may reuse it from context without re-prompting.
-   - The path `.specify/bugs/<BUG_SLUG>/assessment.md`.
-   - The verdict and severity.
-   - A one-line clarification: `assess` = local triage (this file); "report" = the GitHub issue created by `__SPECKIT_COMMAND_BUG_ISSUE__`.
-   - A note that if the bug is **already** tracked as a GitHub issue you want to work on, you can skip pasting it here and instead load it with `__SPECKIT_COMMAND_BUG_FETCH__` (by issue number / URL / `owner/repo#n`), which records `issue.md` and seeds this assessment for you.
-   - The next suggested steps, in order:
-     - If the issue was NOT yet filed: `__SPECKIT_COMMAND_BUG_ISSUE__ slug=<BUG_SLUG>` (file the GitHub issue).
-     - Then: `__SPECKIT_COMMAND_BUG_FIX__ slug=<BUG_SLUG>` (apply the remediation; add `--branch` or `--worktree` to isolate the fix on its own branch).
+    **Optional Hook**: {extension}
+    Command: `/{command}`
+    Description: {description}
+
+    Prompt: {prompt}
+    To execute: `/{command}`
+    ```
+
+## Completion Report
+
+**Report back** with:
+
+- The slug used and whether it was user-provided, asked-for, or auto-generated. State it on its own line (e.g. `Slug: <BUG_SLUG>`) so it is easy to spot — downstream commands in the same session may reuse it from context without re-prompting.
+- The path `.specify/bugs/<BUG_SLUG>/assessment.md`.
+- The verdict and severity.
+- The next suggested step: `__SPECKIT_COMMAND_BUG_FIX__ slug=<BUG_SLUG>`.
 
 ## Guardrails
 
@@ -189,4 +251,3 @@ When filing, if `gh` / GitHub remote / auth is unavailable, write `BUG_DIR/issue
 - Never invent reproduction steps or file paths that are not supported by either the report or the codebase.
 - Never overwrite an existing `assessment.md` without confirmation.
 - If the bug report cannot be understood at all (empty, unrelated, spam), set verdict to `invalid` with a clear reason and stop.
-- Filing a GitHub issue (only when the `issue` flag or `auto_create_issue` config is set) is an opt-in external action. It never modifies repository source and degrades to a local `issue-draft.md` when `gh` / GitHub is unavailable.
